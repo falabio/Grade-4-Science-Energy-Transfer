@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Transfer: Motion and Sound</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="bg-slate-900 h-screen flex flex-col items-center justify-center p-4 font-sans text-slate-100 overflow-hidden">
+
+    <!-- Presentation Container -->
+    <div class="w-full max-w-5xl h-[80vh] bg-slate-800 rounded-2xl shadow-2xl flex flex-col relative border border-slate-700">
+        
+        <!-- Header -->
+        <div class="flex justify-between items-center p-6 border-b border-slate-700">
+            <h1 class="text-xl font-bold text-blue-400 tracking-widest uppercase">Zion | Grade 4 Science</h1>
+            <div class="flex items-center gap-4">
+                <span id="slide-counter" class="text-slate-400 font-mono font-bold bg-slate-900 px-4 py-2 rounded-lg border border-slate-700">
+                    Slide 1 / 30
+                </span>
+            </div>
+        </div>
+
+        <!-- Slide Content Area -->
+        <div class="flex-1 flex flex-col items-center justify-center p-12 text-center relative overflow-hidden" id="slide-container">
+            <h2 id="slide-title" class="text-5xl font-black mb-8 text-white tracking-tight leading-tight">Title Placeholder</h2>
+            <p id="slide-content" class="text-2xl text-slate-300 max-w-3xl leading-relaxed">Content Placeholder</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2 bg-slate-900">
+            <div id="progress-bar" class="h-full bg-blue-500 transition-all duration-300 w-0"></div>
+        </div>
+
+        <!-- Footer Controls -->
+        <div class="p-6 flex justify-between border-t border-slate-700 bg-slate-800 rounded-b-2xl">
+            <button id="btn-prev" class="flex items-center px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+                <i class="ph ph-arrow-left mr-2"></i> Previous
+            </button>
+            <button id="btn-next" class="flex items-center px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed shadow-[0_0_15px_rgba(37,99,235,0.5)]">
+                Next <i class="ph ph-arrow-right ml-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const slideData = [
+            { title: "Energy Transfer", content: "Motion & Sound. Pay attention. You will be tested on this." },
+            { title: "What is Energy?", content: "Energy is the ability to do work or cause change. It makes things happen." },
+            { title: "Rule of Energy", content: "Energy cannot be created or destroyed. It can only be transferred or transformed." },
+            { title: "Kinetic Energy", content: "Kinetic Energy is the energy of MOTION. If an object is moving, it has kinetic energy." },
+            { title: "Examples of Kinetic Energy", content: "A baseball flying through the air, a car driving, or your hands moving to clap." },
+            { title: "Sound Energy", content: "Sound energy is energy that travels in waves. We hear it when those waves reach our ears." },
+            { title: "The Source of Sound", content: "ALL sound is caused by VIBRATIONS. No vibration = no sound." },
+            { title: "What is a Vibration?", content: "A vibration is a rapid back-and-forth movement. Try humming and touching your throat." },
+            { title: "The Big Concept", content: "When a moving object (Kinetic Energy) hits something, its energy has to go somewhere." },
+            { title: "The Impact", content: "An IMPACT is a high-force collision between two objects over a short period of time." },
+            { title: "Transfer at Impact", content: "During an impact, Kinetic Energy is transferred. Some of it turns into Sound Energy." },
+            { title: "Example 1: Clapping", content: "Your hands have Kinetic Energy. When they collide (impact), they vibrate the air. This creates Sound Energy." },
+            { title: "Example 2: A Drum", content: "A drumstick swings (Kinetic). It hits the drum skin (Impact). The skin vibrates (Sound)." },
+            { title: "The Transfer Path", content: "Motion -> Impact -> Vibration -> Sound Waves -> Your Ear." },
+            { title: "Review Checkpoint", content: "Stop reading. Tell your tutor what happens to kinetic energy when a collision occurs." },
+            { title: "Intensity and Force", content: "The harder you hit a drum, the faster the drumstick is moving." },
+            { title: "More Kinetic Energy", content: "Faster movement means MORE Kinetic Energy. What happens to the sound?" },
+            { title: "Louder Sounds", content: "More Kinetic Energy transferred during impact results in LARGER vibrations. Larger vibrations make LOUDER sounds." },
+            { title: "Amplitude", content: "The size of a sound wave is called AMPLITUDE. High amplitude = loud sound." },
+            { title: "Example 3: Dropping a Book", content: "Dropping a book from 1 foot vs. 5 feet. Which has more kinetic energy when it hits the ground?" },
+            { title: "The 5-Foot Drop", content: "The book dropped from higher falls longer, gains more speed, has more kinetic energy, and creates a LOUDER sound on impact." },
+            { title: "What Else Happens?", content: "Not all kinetic energy turns into sound. Have you ever rubbed your hands together fast?" },
+            { title: "Heat Energy", content: "During impacts and friction, kinetic energy also transfers into HEAT energy (Thermal energy)." },
+            { title: "Car Crash Physics", content: "When two cars crash, the massive kinetic energy turns into loud sound, heat, and the bending of metal." },
+            { title: "Review Checkpoint", content: "Explain 'Amplitude' to your tutor. Explain why a harder drum hit is louder." },
+            { title: "Sound Waves in Materials", content: "Vibrations need matter to travel through. Sound travels through air, water, and even solid tables." },
+            { title: "Space is Silent", content: "There is no air in space. Therefore, there is no matter to vibrate. Impacts in space make no sound." },
+            { title: "Vocabulary Review", content: "Kinetic. Sound. Vibration. Impact. Transfer. Amplitude." },
+            { title: "Final Summary", content: "Moving objects carry kinetic energy. Upon collision, this energy forces matter to vibrate, creating sound." },
+            { title: "End of Presentation", content: "Close this window. Open your Google Sheet. Do not ask for help until you try every question." }
+        ];
+
+        let currentIndex = 0;
+        const titleEl = document.getElementById('slide-title');
+        const contentEl = document.getElementById('slide-content');
+        const counterEl = document.getElementById('slide-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const containerEl = document.getElementById('slide-container');
+
+        function updateSlide() {
+            // Fade out effect
+            containerEl.style.opacity = 0;
+            
+            setTimeout(() => {
+                const slide = slideData[currentIndex];
+                titleEl.textContent = slide.title;
+                contentEl.textContent = slide.content;
+                counterEl.textContent = `Slide ${currentIndex + 1} / ${slideData.length}`;
+                
+                // Progress bar
+                const progress = ((currentIndex + 1) / slideData.length) * 100;
+                progressBar.style.width = `${progress}%`;
+
+                // Button states
+                btnPrev.disabled = currentIndex === 0;
+                btnNext.disabled = currentIndex === slideData.length - 1;
+
+                if(currentIndex === 14 || currentIndex === 24) {
+                    titleEl.classList.add('text-red-500');
+                    titleEl.classList.remove('text-white');
+                } else {
+                    titleEl.classList.remove('text-red-500');
+                    titleEl.classList.add('text-white');
+                }
+
+                // Fade in effect
+                containerEl.style.opacity = 1;
+            }, 200);
+        }
+
+        btnNext.addEventListener('click', () => {
+            if (currentIndex < slideData.length - 1) {
+                currentIndex++;
+                updateSlide();
+            }
+        });
+
+        btnPrev.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateSlide();
+            }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' && currentIndex < slideData.length - 1) {
+                currentIndex++;
+                updateSlide();
+            } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
+                currentIndex--;
+                updateSlide();
+            }
+        });
+
+        // Init
+        containerEl.style.transition = "opacity 0.2s ease-in-out";
+        updateSlide();
+    </script>
+</body>
+</html>
